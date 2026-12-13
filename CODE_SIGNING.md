@@ -1,4 +1,4 @@
-# Kodsignering / Code signing policy
+# Code signing policy
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 *(Gäller när ansökan hos SignPath Foundation är godkänd. Tills dess är byggena osignerade och ska inte spridas publikt.)*
@@ -8,15 +8,15 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 1. All källkod finns i det här förrådet. Inget binärt läggs in för hand.
 2. GitHub Actions (`.github/workflows/build.yml`) bygger `Natkollen.exe` från en tagg (`v*`) med `build.ps1` och kör ett röktest.
 3. Bygget skickas till SignPath för signering. En godkännare måste godkänna varje signering manuellt.
-4. Den signerade filen och dess SHA-256 läggs upp som GitHub-release och på https://pingback.se/tools/natkollen/.
+4. Den signerade filen och dess SHA-256 läggs upp som GitHub-release och på https://pingback.se/tools/natkollen/. Tills signeringen är godkänd släpps osignerade byggen på samma sätt, tydligt märkta som osignerade.
 
 ## Roller
 
 | Roll | Vem |
 |---|---|
-| Författare (committers) | pingback – medlemmar i GitHub-organisationen/kontot som äger förrådet |
-| Granskare (reviewers) | pingback |
-| Godkännare (approvers) | pingback |
+| Författare (committers) | pingback – [@Squid84](https://github.com/Squid84), medlem i organisationen [pingback-se](https://github.com/pingback-se) |
+| Granskare (reviewers) | pingback – @Squid84 |
+| Godkännare (approvers) | pingback – @Squid84 |
 
 Bidrag från andra granskas innan de slås ihop.
 

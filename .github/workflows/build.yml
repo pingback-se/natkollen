@@ -51,6 +51,26 @@ jobs:
             dist/Natkollen.exe
             dist/SHA256SUMS.txt
 
+  # En tagg v* blir en GitHub-release med filen som byggdes och provades ovan.
+  slapp:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: bygg
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Natkollen-osignerad
+          path: dist
+      - name: Skapa release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/Natkollen.exe dist/SHA256SUMS.txt \
+            --title "Nätkollen ${GITHUB_REF_NAME#v}" --notes-file .github/release-text.md
+
       # Signering via SignPath Foundation – aktiveras när ansökan är godkänd.
       # Kräver hemligheten SIGNPATH_API_TOKEN och värdena nedan från SignPath.
       # - name: Signera

@@ -14,7 +14,7 @@
 
 ## Använda
 
-1. Ladda ner `Natkollen.exe` (ingen installation behövs) och dubbelklicka.
+1. Ladda ner `Natkollen.exe` från [senaste versionen](https://github.com/pingback-se/natkollen/releases/latest) (ingen installation behövs) och dubbelklicka. Filen är ännu inte kodsignerad: SmartScreen frågar då – välj *Mer information* → *Kör ändå*. På datorer med Smart App Control går den inte att starta förrän den är signerad.
 2. Skriv ett mål – t.ex. `1.1.1.1`, `google.se` eller adressen till tjänsten som krånglar – och tryck **Starta**.
 3. Låt den gå medan problemet brukar uppstå. Läs bedömningen och spara rapporten.
 
@@ -52,9 +52,9 @@ Resultatet hamnar i `dist\Natkollen.exe` tillsammans med `SHA256SUMS.txt`.
 
 Gränssnittet utan programmet: `node verktyg/attrapp.cjs 8766 operator` och öppna `http://127.0.0.1:8766/#t=test` (scenarier: `operator`, `wifi`, `ok`, `tyst`).
 
-## Kodsignering
+## Code signing policy
 
-Releaser byggs av GitHub Actions direkt från källkoden i det här förrådet och signeras – se [CODE_SIGNING.md](CODE_SIGNING.md).
+Releaser byggs av GitHub Actions direkt från källkoden i det här förrådet. Planen är gratis signering via SignPath Foundation – se [Code signing policy](CODE_SIGNING.md) (roller, godkännande och integritet).
 
 ## Licens
 
