@@ -1,5 +1,10 @@
 # Ändringar
 
+## 1.1.0 – 2026-12-13
+
+- Tidslinje för varje hopp i tabellen (kolumnen "Över tid"): samma tid och ms-skala på alla rader, så att man ser vid vilket hopp förlust (röda streck) eller fördröjning (stigande linje) börjar.
+- Samma tidslinjer i den sparade rapporten.
+
 ## 1.0.0 – 2026-12-12
 
 - Första versionen: kontinuerlig traceroute (ping med stigande TTL), förlust/svarstid/jitter per hopp, tidsgraf, perioder, bedömning i klartext, rapport som HTML och textsammanfattning.

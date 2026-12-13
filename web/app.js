@@ -201,11 +201,16 @@
     $("bed-text").textContent = b.text;
     $("info").textContent = `${S.antal.toLocaleString("sv-SE")} mätningar${S.antal ? " · " + tid(D.rundor[S.forsta][0], true) + "–" + tid(sista, true) : ""} · var ${String(D.intervall / 1000).replace(".", ",")} s`;
 
-    // Skala för staplarna
-    let maxSnitt = 0, maxMax = 0;
-    for (const s of S.st) if (s.snitt != null) { maxSnitt = Math.max(maxSnitt, s.snitt); maxMax = Math.max(maxMax, s.max); }
-    const skala = snyggt(Math.max(10, Math.min(maxMax, maxSnitt * 3)));
-    $("skala").textContent = "(0–" + skala + " ms)";
+    // Tidslinje per hopp: samma tidsaxel och samma ms-skala för alla rader, så att man ser
+    // på vilket hopp förlusten (röda streck) eller fördröjningen (linjen stiger) börjar.
+    const KOL = 160, mini = [];
+    let ymaxAlla = 20;
+    for (let i = 0; i < n; i++) {
+      const k = D.hopp[i].ip ? kolumner(i, S, KOL) : null;
+      mini.push(k);
+      if (k) ymaxAlla = Math.max(ymaxAlla, k.ymax);
+    }
+    $("skala").textContent = "(0–" + ymaxAlla + " ms)";
 
     const tb = $("hopp").tBodies[0];
     const valt = valtHopp >= 0 && valtHopp < n ? valtHopp : n - 1;
@@ -217,8 +222,7 @@
       const adress = h.ip ? `${esc(h.ip)}${etikett}${namn}` : `<span class="tyst">* svarar inte</span>${etikett}`;
       const lk = !s.skick || !h.ip ? "l0" : s.forlust >= 0.03 ? "l2" : s.forlust >= 0.005 ? "l1" : "l0";
       const fargKlass = !h.ip ? "" : s.forlust >= 0.03 ? " rod" : s.forlust >= 0.005 ? " gul" : "";
-      const stapel = s.snitt == null ? "" :
-        `<div class="stapel"><div class="ram" style="left:${proc(s.min, skala)}%;width:${Math.max(0.5, proc(s.max, skala) - proc(s.min, skala))}%"></div><div class="snitt${fargKlass}" style="left:${proc(s.snitt, skala)}%"></div></div>`;
+      const stapel = miniGraf(mini[i], ymaxAlla, fargKlass);
       html += `<tr data-i="${i}"${i === valt ? ' class="vald"' : ""}><td class="t-nr">${i + 1}</td><td class="adress">${adress}</td>` +
         `<td class="t-tal forlust ${lk}">${h.ip && s.skick ? pct(s.forlust) : "–"}</td>` +
         `<td class="t-tal">${!h.ip ? "–" : s.senaste === -1 ? '<span class="forlust l2">borta</span>' : ms(s.senaste)}</td><td class="t-tal">${ms(s.snitt)}</td>` +
@@ -229,6 +233,26 @@
     const h = D.hopp[valt];
     $("graf-titel").textContent = valt === n - 1 && D.malTtl ? `Målet – ${D.mal}${D.malIp && D.malIp !== D.mal ? " (" + D.malIp + ")" : ""}` : `Hopp ${valt + 1}${h && h.ip ? " – " + (h.namn || h.ip) : ""}`;
     ritaGraf($("canvas"), valt, S);
+  }
+
+  // Liten tidslinje (SVG) för en rad: röda streck = förlust (starkare ju fler paket som försvann
+  // i den biten av tiden), skuggat band = min–max, linje = snitt.
+  function miniGraf(k, ymax, farg) {
+    if (!k) return "";
+    const H = 30, n = k.kol.length;
+    const y = (v) => (H - 1 - (Math.min(v, ymax) / ymax) * (H - 2)).toFixed(1);
+    let forlust = "", band = "", linje = "", penna = false, tom = 0;
+    k.kol.forEach((c, x) => {
+      const tot = c.n + c.borta;
+      if (c.borta) forlust += `<rect x="${x}" y="0" width="1.05" height="${H}" fill-opacity="${(0.15 + 0.85 * (c.borta / tot)).toFixed(2)}"/>`;
+      if (!c.n) { if (++tom > 2) penna = false; return; }
+      tom = 0;
+      if (c.max > c.min) band += `M${x + 0.5} ${y(c.min)}V${y(c.max)}`;
+      linje += (penna ? "L" : "M") + (x + 0.5) + " " + y(c.sum / c.n);
+      penna = true;
+    });
+    return `<svg class="mini${farg}" viewBox="0 0 ${n} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
+      `<g class="m-forlust">${forlust}</g><path class="m-band" d="${band}"/><path class="m-linje" d="${linje}"/></svg>`;
   }
 
   const proc = (v, skala) => Math.min(100, Math.max(0, (v / skala) * 100));
@@ -341,19 +365,23 @@
 
   function sparaRapport() {
     const S = senaste || statistik(), b = bedom(S), n = D.hopp.length;
+    const mk = [];
+    let ym = 20;
+    for (let i = 0; i < n; i++) { const k = D.hopp[i].ip ? kolumner(i, S, 200) : null; mk.push(k); if (k) ym = Math.max(ym, k.ymax); }
     let tabell = "";
     for (let i = 0; i < n; i++) {
       const s = S.st[i], h = D.hopp[i];
-      tabell += `<tr><td>${i + 1}</td><td>${esc(h.ip || "* svarar inte")}${h.namn ? "<br><small>" + esc(h.namn) + "</small>" : ""}</td><td>${h.ip ? pct(s.forlust) : "–"}</td><td>${ms(s.snitt)}</td><td>${s.mott ? ms(s.min) : "–"}</td><td>${s.mott ? ms(s.max) : "–"}</td><td>${s.jn ? ms(s.jitter) : "–"}</td></tr>`;
+      const fk = !h.ip ? "" : s.forlust >= 0.03 ? " rod" : s.forlust >= 0.005 ? " gul" : "";
+      tabell += `<tr><td>${i + 1}</td><td>${esc(h.ip || "* svarar inte")}${h.namn ? "<br><small>" + esc(h.namn) + "</small>" : ""}</td><td>${h.ip ? pct(s.forlust) : "–"}</td><td>${ms(s.snitt)}</td><td>${s.mott ? ms(s.min) : "–"}</td><td>${s.mott ? ms(s.max) : "–"}</td><td>${s.jn ? ms(s.jitter) : "–"}</td><td class="tl">${miniGraf(mk[i], ym, fk)}</td></tr>`;
     }
     const fran = S.antal ? new Date(D.rundor[S.forsta][0]).toLocaleString("sv-SE") : "–";
     const till = S.antal ? new Date(D.rundor[D.rundor.length - 1][0]).toLocaleString("sv-SE") : "–";
     const html = `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>Nätkollen – ${esc(D.mal)}</title>
-<style>body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#111;max-width:960px;margin:30px auto;padding:0 20px}h1{font-size:24px;margin:0}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;font-variant-numeric:tabular-nums}th{font-size:12px;text-transform:uppercase;color:#666}small{color:#666}.b{border-left:5px solid #888;padding:8px 14px;background:#f5f7fa;margin:16px 0}.problem{border-color:#e5484d}.varning{border-color:#f0a500}.ok{border-color:#12a26b}.fot{color:#666;font-size:13px;margin-top:24px}</style></head><body>
+<style>body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#111;max-width:960px;margin:30px auto;padding:0 20px}h1{font-size:24px;margin:0}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;font-variant-numeric:tabular-nums}th{font-size:12px;text-transform:uppercase;color:#666}small{color:#666}.b{border-left:5px solid #888;padding:8px 14px;background:#f5f7fa;margin:16px 0}.problem{border-color:#e5484d}.varning{border-color:#f0a500}.ok{border-color:#12a26b}.fot{color:#666;font-size:13px;margin-top:24px}.tl{width:32%}.mini{display:block;width:100%;height:30px;background:#f0f3f7}.m-forlust{fill:#e5484d}.m-band{stroke:rgba(18,162,107,.3);stroke-width:1;fill:none;vector-effect:non-scaling-stroke}.m-linje{stroke:#12a26b;stroke-width:1.4;fill:none;vector-effect:non-scaling-stroke}.mini.gul .m-linje{stroke:#c98a00}.mini.rod .m-linje{stroke:#e5484d}</style></head><body>
 <h1>Nätkollen – mätrapport</h1>
 <p><b>Mål:</b> ${esc(D.mal)} (${esc(D.malIp)})<br><b>Period:</b> ${fran} – ${till}<br><b>Mätningar:</b> ${S.antal} st, var ${String(D.intervall / 1000).replace(".", ",")} s</p>
 <div class="b ${b.klass}"><b>${esc(b.rubrik)}</b><br>${esc(b.text)}</div>
-<h2>Hopp på vägen</h2><table><tr><th>#</th><th>Adress</th><th>Förlust</th><th>Snitt</th><th>Min</th><th>Max</th><th>Jitter</th></tr>${tabell}</table>
+<h2>Hopp på vägen</h2><table><tr><th>#</th><th>Adress</th><th>Förlust</th><th>Snitt</th><th>Min</th><th>Max</th><th>Jitter</th><th>Över tid (0–${ym} ms)</th></tr>${tabell}</table>
 <h2>Svarstid till målet över tid</h2><p><small>Röda streck = paket som försvann.</small></p>${rapportSvg(n - 1, S)}
 <p class="fot">Gjord med Nätkollen ${esc($("version").textContent)} – gratis verktyg från pingback.se. Förlust i ett mellanhopp som inte syns i de senare hoppen betyder oftast bara att routern prioriterar ner ping.</p>
 </body></html>`;

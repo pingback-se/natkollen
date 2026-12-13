@@ -69,14 +69,14 @@
     <div class="tabell-ram">
       <table class="hopp" id="hopp">
         <thead><tr>
-          <th class="t-nr">#</th><th>Adress</th><th class="t-tal">Förlust</th><th class="t-tal">Senaste</th><th class="t-tal">Snitt</th><th class="t-tal">Min</th><th class="t-tal">Max</th><th class="t-tal">Jitter</th><th class="t-stapel">Svarstid <span id="skala"></span></th>
+          <th class="t-nr">#</th><th>Adress</th><th class="t-tal">Förlust</th><th class="t-tal">Senaste</th><th class="t-tal">Snitt</th><th class="t-tal">Min</th><th class="t-tal">Max</th><th class="t-tal">Jitter</th><th class="t-stapel" title="Linjen = svarstid, röda streck = paket som försvann. Samma tid och skala på alla rader.">Över tid <span id="skala"></span></th>
         </tr></thead>
         <tbody></tbody>
       </table>
     </div>
 
     <div class="graf">
-      <div class="graf-rubrik"><b id="graf-titel">Målet</b><span>Klicka på en rad för att se just det hoppet. Röda streck = paket som försvann.</span></div>
+      <div class="graf-rubrik"><b id="graf-titel">Målet</b><span>Klicka på en rad för att se just det hoppet större. Röda streck = paket som försvann, stigande linje = fördröjning.</span></div>
       <canvas id="canvas" height="220"></canvas>
     </div>
 

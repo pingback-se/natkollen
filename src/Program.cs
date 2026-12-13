@@ -16,7 +16,7 @@ namespace Natkollen
     static class Program
     {
         public static string Token;
-        public static string Version = "1.0.0";
+        public static string Version = "1.1.0";
         public static DateTime SenastePuls = DateTime.MinValue;
 
         [STAThread]

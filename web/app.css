@@ -90,13 +90,14 @@ table.hopp { width: 100%; border-collapse: collapse; font-family: var(--siffror)
 .forlust.l1 { color: var(--gul); }
 .forlust.l2 { color: var(--rod); }
 .tyst { color: var(--dim); }
-.t-stapel { width: 30%; min-width: 220px; }
+.t-stapel { width: 34%; min-width: 240px; }
 #skala { text-transform: none; letter-spacing: 0; color: #5f7699; }
-.stapel { position: relative; height: 18px; }
-.stapel .ram { position: absolute; top: 8px; height: 2px; background: #2f4a73; border-radius: 2px; }
-.stapel .snitt { position: absolute; top: 3px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: var(--gron); }
-.stapel .snitt.gul { background: var(--gul); }
-.stapel .snitt.rod { background: var(--rod); }
+.mini { display: block; width: 100%; height: 30px; background: rgba(28, 47, 77, .35); border-radius: 3px; }
+.mini .m-forlust { fill: var(--rod); }
+.mini .m-band { stroke: rgba(92, 242, 165, .28); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
+.mini .m-linje { stroke: var(--gron); stroke-width: 1.4; vector-effect: non-scaling-stroke; fill: none; stroke-linejoin: round; }
+.mini.gul .m-linje { stroke: var(--gul); }
+.mini.rod .m-linje { stroke: #ff9a9d; }
 
 .graf { margin-top: 16px; background: var(--panel); border: 1px solid var(--linje); border-radius: 14px; padding: 14px 16px 10px; }
 .graf-rubrik { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 8px; }
