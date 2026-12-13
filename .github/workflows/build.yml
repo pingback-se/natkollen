@@ -40,7 +40,7 @@ jobs:
           if ($s.rundor.Count -lt 5) { throw 'För få mätningar' }
           $svar = @($s.rundor | Where-Object { $_[1] -ge 0 }).Count
           if ($svar -lt 5) { throw "För få svar ($svar)" }
-          if ($i.Content -notmatch 'Nätkollen') { throw 'Gränssnittet saknas' }
+          if ($i.Content -notmatch 'app\.js') { throw 'Gränssnittet saknas' }
           Write-Host 'Röktestet gick igenom.'
 
       - uses: actions/upload-artifact@v4
