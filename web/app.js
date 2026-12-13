@@ -245,10 +245,10 @@
     k.kol.forEach((c, x) => {
       const tot = c.n + c.borta;
       if (c.borta) forlust += `<rect x="${x}" y="0" width="1.05" height="${H}" fill-opacity="${(0.15 + 0.85 * (c.borta / tot)).toFixed(2)}"/>`;
-      if (!c.n) { if (++tom > 2) penna = false; return; }
+      if (!c.n) { if (++tom > k.glapp) penna = false; return; }
       tom = 0;
       if (c.max > c.min) band += `M${x + 0.5} ${y(c.min)}V${y(c.max)}`;
-      linje += (penna ? "L" : "M") + (x + 0.5) + " " + y(c.sum / c.n);
+      linje += (penna ? "L" : "M") + (x + 0.5) + " " + y(c.sum / c.n) + (penna ? "" : "h0.6");
       penna = true;
     });
     return `<svg class="mini${farg}" viewBox="0 0 ${n} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
@@ -288,7 +288,10 @@
     }
     varden.sort((a, b) => a - b);
     const p99 = varden.length ? varden[Math.min(varden.length - 1, Math.floor(varden.length * 0.99))] : 10;
-    return { kol, t0, t1, ymax: grafTak(Math.max(10, p99 * 1.15)) };
+    // Få mätningar på en bred graf ger tomma kolumner mellan varje punkt – linjen ska bara brytas
+    // vid ett riktigt avbrott (mer än ca tre mätintervall utan svar).
+    const glapp = Math.max(2, Math.ceil((3 * (D.intervall || 1000) * antalKol) / (t1 - t0)));
+    return { kol, t0, t1, glapp, ymax: grafTak(Math.max(10, p99 * 1.15)) };
   }
 
   function ritaGraf(canvas, i, S) {
@@ -325,14 +328,14 @@
     g.strokeStyle = "rgba(92, 242, 165, .28)"; g.lineWidth = Math.max(1, bredd);
     k.kol.forEach((c, x) => { if (c.n && c.max > c.min) { g.beginPath(); g.moveTo(V + x * bredd + bredd / 2, y(c.min)); g.lineTo(V + x * bredd + bredd / 2, y(c.max)); g.stroke(); } });
     // Snitt-linje
-    g.strokeStyle = "#5cf2a5"; g.lineWidth = 1.6; g.lineJoin = "round";
+    g.strokeStyle = "#5cf2a5"; g.lineWidth = 1.6; g.lineJoin = "round"; g.lineCap = "round";
     g.beginPath();
     let penna = false, tom = 0;
     k.kol.forEach((c, x) => {
-      if (!c.n) { if (++tom > 3) penna = false; return; }
+      if (!c.n) { if (++tom > k.glapp) penna = false; return; }
       tom = 0;
       const px = V + x * bredd + bredd / 2, py = y(c.sum / c.n);
-      if (penna) g.lineTo(px, py); else { g.moveTo(px, py); penna = true; }
+      if (penna) g.lineTo(px, py); else { g.moveTo(px, py); g.lineTo(px + 0.1, py); penna = true; }
     });
     g.stroke();
   }
@@ -347,9 +350,9 @@
     for (let n = 0; n <= 4; n++) { const yy = O + ph - (ph * n) / 4; s += `<line x1="${V}" x2="${V + pb}" y1="${yy}" y2="${yy}" stroke="#ddd"/><text x="${V - 6}" y="${yy + 4}" text-anchor="end" fill="#666">${Math.round((k.ymax * n) / 4)} ms</text>`; }
     for (let n = 0; n <= 4; n++) { const t = k.t0 + ((k.t1 - k.t0) * n) / 4; s += `<text x="${Math.min(B - 30, Math.max(V + 26, V + (pb * n) / 4))}" y="${H - 6}" text-anchor="middle" fill="#666">${tid(t, true)}</text>`; }
     k.kol.forEach((c, x) => { if (c.borta) s += `<rect x="${(V + x * bredd).toFixed(1)}" y="${O}" width="${Math.max(1.5, bredd).toFixed(1)}" height="${ph}" fill="#e5484d" opacity=".6"/>`; });
-    let d = "", penna = false;
-    k.kol.forEach((c, x) => { if (!c.n) { penna = false; return; } d += (penna ? "L" : "M") + (V + x * bredd + bredd / 2).toFixed(1) + " " + y(c.sum / c.n); penna = true; });
-    s += `<path d="${d}" fill="none" stroke="#12a26b" stroke-width="1.6"/></svg>`;
+    let d = "", penna = false, tom = 0;
+    k.kol.forEach((c, x) => { if (!c.n) { if (++tom > k.glapp) penna = false; return; } tom = 0; d += (penna ? "L" : "M") + (V + x * bredd + bredd / 2).toFixed(1) + " " + y(c.sum / c.n) + (penna ? "" : "h0.1"); penna = true; });
+    s += `<path d="${d}" fill="none" stroke="#12a26b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     return s;
   }
 

@@ -1,10 +1,12 @@
 // Låtsad mätmotor för att utveckla och prova gränssnittet utan att köra Natkollen.exe
 // (t.ex. på datorer med Smart App Control, som blockerar osignerade program).
-//   node verktyg/attrapp.cjs [port] [scenario]     scenario: operator | wifi | ok | tyst
+//   node verktyg/attrapp.cjs [port] [scenario] [minuter]   scenario: operator | wifi | ok | tyst
+//   minuter = hur mycket historik som fylls i vid start (standard 40, 0 = börja från noll som en riktig mätning)
 // Öppna sedan http://127.0.0.1:<port>/#t=test
 const http = require("http"), fs = require("fs"), path = require("path");
 const port = +process.argv[2] || 8766;
 const scenario = process.argv[3] || "operator";
+const historikMin = process.argv[4] !== undefined ? +process.argv[4] : 40;
 const rot = path.join(__dirname, "..");
 const FILER = {
   "/": ["web/index.html", "text/html; charset=utf-8"], "/index.html": ["web/index.html", "text/html; charset=utf-8"],
@@ -67,14 +69,14 @@ http.createServer((req, res) => {
       mal = p.get("mal"); intervall = +p.get("intervall") || 1000; id++; rundor = []; start = Date.now(); igang = true;
       // Fyll på med 40 minuters historik så grafen syns direkt.
       const nu = Date.now(), orig = Date.now;
-      for (let t = nu - 40 * 60000; t < nu; t += intervall) { Date.now = () => t; runda(); }
+      for (let t = nu - historikMin * 60000; t < nu; t += intervall) { Date.now = () => t; runda(); }
       Date.now = orig;
       clearInterval(timer); timer = setInterval(runda, intervall);
       return json({ ok: true });
     }
     if (a === "paus") { igang = false; clearInterval(timer); return json({ ok: true }); }
     if (a === "fortsatt") { igang = true; clearInterval(timer); timer = setInterval(runda, intervall); return json({ ok: true }); }
-    if (a === "puls") return json({ ok: true, version: "1.1.0" });
+    if (a === "puls") return json({ ok: true, version: "1.1.1" });
     if (a === "avsluta") { json({ ok: true }); return; }
     svara(res, 404, "text/plain", "");
   });
