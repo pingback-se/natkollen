@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nätkollen</title>
+<link rel="icon" href="/ikon.png">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topp">
+  <div class="marke"><img src="/ikon.png" alt=""><div><b>Nätkollen</b><span>från pingback</span></div></div>
+  <div class="status" id="status"><i></i><span id="status-text">Ingen mätning</span></div>
+  <button class="knapp knapp--tyst" id="avsluta" type="button" title="Stänger programmet">Avsluta</button>
+</header>
+
+<main>
+  <form class="styr" id="styr" autocomplete="off">
+    <label class="falt">
+      <span>Mät mot</span>
+      <input id="mal" name="mal" placeholder="t.ex. google.se, 1.1.1.1 eller er kortterminals server" spellcheck="false" required>
+    </label>
+    <div class="snabb" id="snabb">
+      <button type="button" data-mal="1.1.1.1">Cloudflare 1.1.1.1</button>
+      <button type="button" data-mal="8.8.8.8">Google 8.8.8.8</button>
+      <button type="button" data-mal="teams.microsoft.com">Teams</button>
+      <button type="button" data-mal="pingback.se">pingback.se</button>
+    </div>
+    <label class="falt falt--litet">
+      <span>Var</span>
+      <select id="intervall">
+        <option value="500">0,5 s</option>
+        <option value="1000" selected>1 s</option>
+        <option value="2500">2,5 s</option>
+        <option value="5000">5 s</option>
+      </select>
+    </label>
+    <button class="knapp knapp--start" id="start" type="submit">Starta</button>
+    <button class="knapp" id="paus" type="button" hidden>Pausa</button>
+  </form>
+  <p class="fel" id="fel" role="alert" hidden></p>
+
+  <section class="tom" id="tom">
+    <h1>Var på vägen strular internet?</h1>
+    <p>Nätkollen skickar små paket mot ett mål och mäter varje hopp på vägen dit – din router, operatörens nät och resten av internet. Låt den gå medan problemet brukar uppstå, så ser du <b>var</b> paketen försvinner eller fastnar.</p>
+    <ol>
+      <li>Välj ett mål ovan, t.ex. <b>Cloudflare 1.1.1.1</b>, och tryck <b>Starta</b>.</li>
+      <li>Låt den gå minst 10 minuter – gärna medan Teams hackar eller kortterminalen krånglar.</li>
+      <li>Läs bedömningen och spara rapporten åt operatören.</li>
+    </ol>
+    <p class="liten">Inget skickas till pingback. Allt stannar på den här datorn.</p>
+  </section>
+
+  <section class="resultat" id="resultat" hidden>
+    <div class="bedomning" id="bedomning"><b id="bed-rubrik"></b><p id="bed-text"></p></div>
+
+    <div class="rad-verktyg">
+      <div class="perioder" id="perioder" role="group" aria-label="Period">
+        <button type="button" data-min="1">1 min</button>
+        <button type="button" data-min="5">5 min</button>
+        <button type="button" data-min="30">30 min</button>
+        <button type="button" data-min="120">2 h</button>
+        <button type="button" data-min="0" class="vald">Allt</button>
+      </div>
+      <span class="info" id="info"></span>
+    </div>
+
+    <div class="tabell-ram">
+      <table class="hopp" id="hopp">
+        <thead><tr>
+          <th class="t-nr">#</th><th>Adress</th><th class="t-tal">Förlust</th><th class="t-tal">Senaste</th><th class="t-tal">Snitt</th><th class="t-tal">Min</th><th class="t-tal">Max</th><th class="t-tal">Jitter</th><th class="t-stapel">Svarstid <span id="skala"></span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="graf">
+      <div class="graf-rubrik"><b id="graf-titel">Målet</b><span>Klicka på en rad för att se just det hoppet. Röda streck = paket som försvann.</span></div>
+      <canvas id="canvas" height="220"></canvas>
+    </div>
+
+    <div class="atgarder">
+      <button class="knapp" id="spara" type="button">Spara rapport</button>
+      <button class="knapp knapp--tyst" id="kopiera" type="button">Kopiera sammanfattning</button>
+      <span class="kvitto" id="kvitto" aria-live="polite"></span>
+    </div>
+  </section>
+</main>
+
+<footer class="fot">
+  <span>Nätkollen <span id="version"></span> · gratis och öppen källkod</span>
+  <a href="https://pingback.se/" target="_blank" rel="noopener">Byggt av <b>pingback</b></a>
+</footer>
+</body>
+</html>

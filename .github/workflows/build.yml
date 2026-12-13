@@ -1,0 +1,66 @@
+name: Bygg
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bygg:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bygg Natkollen.exe
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File build.ps1
+
+      # GitHubs byggmaskiner får inte pinga ut på internet, så röktestet mäter mot 127.0.0.1.
+      # Det provar ändå hela kedjan: ICMP-anropet, mätmotorn, webbservern och nyckelkontrollen.
+      - name: Röktest
+        shell: powershell
+        run: |
+          $p = Start-Process dist\Natkollen.exe -ArgumentList '--utan-fonster','--port','8765','--token','ci' -PassThru
+          Start-Sleep 2
+          $h = @{ 'X-Natkoll' = 'ci' }
+          try { Invoke-WebRequest http://127.0.0.1:8765/api/status -UseBasicParsing | Out-Null; throw 'Svarade utan nyckel' } catch { if ($_.Exception.Message -eq 'Svarade utan nyckel') { throw } }
+          $r = Invoke-RestMethod -Method Post http://127.0.0.1:8765/api/start -Headers $h -Body @{ mal = '127.0.0.1'; intervall = 500 }
+          if (-not $r.ok) { throw "Start misslyckades: $($r.fel)" }
+          Start-Sleep 8
+          $s = Invoke-RestMethod 'http://127.0.0.1:8765/api/status?fran=0' -Headers $h
+          Stop-Process -Id $p.Id -Force
+          Write-Host "malTtl=$($s.malTtl) rundor=$($s.rundor.Count) hopp=$($s.hopp.Count)"
+          if ($s.malTtl -ne 1) { throw 'Målet 127.0.0.1 borde svara på första hoppet' }
+          if ($s.rundor.Count -lt 5) { throw 'För få mätningar' }
+          $svar = @($s.rundor | Where-Object { $_[1] -ge 0 }).Count
+          if ($svar -lt 5) { throw "För få svar ($svar)" }
+          $i = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing
+          if ($i.Content -notmatch 'Nätkollen') { throw 'Gränssnittet saknas' }
+          Write-Host 'Röktestet gick igenom.'
+
+      - uses: actions/upload-artifact@v4
+        id: artefakt
+        with:
+          name: Natkollen-osignerad
+          path: |
+            dist/Natkollen.exe
+            dist/SHA256SUMS.txt
+
+      # Signering via SignPath Foundation – aktiveras när ansökan är godkänd.
+      # Kräver hemligheten SIGNPATH_API_TOKEN och värdena nedan från SignPath.
+      # - name: Signera
+      #   if: startsWith(github.ref, 'refs/tags/v')
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: "<från SignPath>"
+      #     project-slug: "natkollen"
+      #     signing-policy-slug: "release-signing"
+      #     github-artifact-id: ${{ steps.artefakt.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: signerad
