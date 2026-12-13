@@ -12,12 +12,12 @@ const FILER = {
   "/ikon.png": ["resurser/ikon.png", "image/png"],
 };
 const HOPP = [
-  { ip: "192.168.50.1", namn: "router.asus.com", bas: 1 },
+  { ip: "192.168.1.1", namn: "router.lan", bas: 1 },
   { ip: "100.72.0.1", namn: "", bas: 6 },
-  { ip: "62.20.24.17", namn: "bor-core-1.operator.example", bas: 8 },
+  { ip: "198.51.100.17", namn: "core-1.operator.example", bas: 8 },
   { ip: "", namn: "", bas: 0 },
-  { ip: "80.239.128.214", namn: "sto-b2-link.ip.example", bas: 12 },
-  { ip: "172.71.248.3", namn: "", bas: 13 },
+  { ip: "203.0.113.214", namn: "b2-link.ip.example", bas: 12 },
+  { ip: "203.0.113.3", namn: "", bas: 13 },
   { ip: "1.1.1.1", namn: "one.one.one.one", bas: 13 },
 ];
 let id = 1, igang = false, mal = "", intervall = 1000, start = 0, rundor = [], timer = null;
