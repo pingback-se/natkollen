@@ -14,7 +14,7 @@
 
 ## Använda
 
-1. Ladda ner `Natkollen.exe` från [senaste versionen](https://github.com/pingback-se/natkollen/releases/latest) (ingen installation behövs) och dubbelklicka. Filen är ännu inte kodsignerad: SmartScreen frågar då – välj *Mer information* → *Kör ändå*. På datorer med Smart App Control går den inte att starta förrän den är signerad.
+1. Ladda ner `Natkollen.exe` från [senaste versionen](https://github.com/pingback-se/natkollen/releases/latest) (ingen installation behövs) och dubbelklicka. Filen är ännu inte kodsignerad: SmartScreen varnar därför. Är du osäker: kör inte programmet, utan vänta på en signerad version. På datorer med Smart App Control går den inte att starta förrän den är signerad.
 2. Skriv ett mål – t.ex. `1.1.1.1`, `google.se` eller adressen till tjänsten som krånglar – och tryck **Starta**.
 3. Låt den gå medan problemet brukar uppstå. Läs bedömningen och spara rapporten.
 
