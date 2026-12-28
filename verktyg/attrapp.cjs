@@ -76,7 +76,7 @@ http.createServer((req, res) => {
     }
     if (a === "paus") { igang = false; clearInterval(timer); return json({ ok: true }); }
     if (a === "fortsatt") { igang = true; clearInterval(timer); timer = setInterval(runda, intervall); return json({ ok: true }); }
-    if (a === "puls") return json({ ok: true, version: "1.1.1" });
+    if (a === "puls") return json({ ok: true, version: "1.1.2" });
     if (a === "avsluta") { json({ ok: true }); return; }
     svara(res, 404, "text/plain", "");
   });

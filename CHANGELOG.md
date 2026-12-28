@@ -1,5 +1,9 @@
 # Ändringar
 
+## 1.1.2 – 2026-12-28
+
+- Raden längst ner berättar vad pingback gör och länkar till pingback.se.
+
 ## 1.1.1 – 2026-12-13
 
 - Rättat: graferna var tomma de första minuterna av en mätning (få mätpunkter på en bred graf bröt linjen mellan varje punkt). Linjen bryts nu bara vid ett riktigt avbrott.
